@@ -8,6 +8,10 @@ links:
   - label: "Altare 控制台账单"
     url: "https://console.altare.gg/billing/overview"
 artifacts:
+  - kind: site
+    title: "线上站点"
+    url: "https://savepoint.go.altare.global"
+    note: "Altare App Hosting · Singapore · Node.js 24 · 0.5 GiB / 50% / 2 GiB；git push 后经 Webhook → 部署钩子自动上线。"
   - kind: repo
     title: "站点源码"
     path: "package.json · server.mjs · scripts/ · src/"

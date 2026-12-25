@@ -2,7 +2,7 @@
 
 把做过的事，连同过程一起留下来的个人博客。
 
-> **当前线上地址**：<https://savepoint.go.altare.global>（Altare App Hosting · Singapore，源码仓库 `Brobikari/savepoint-blog`，推送到 `main` 自动部署）
+> **当前线上地址**：<https://savepoint.go.altare.global>（Altare App Hosting · Singapore · 0.5 GiB / 50% / 2 GiB，源码仓库 `Brobikari/savepoint-blog`）。推送到 `main` → GitHub Webhook → Altare 部署钩子 → 自动构建上线。
 
 每个项目占一页，固定放两样东西：**留存**（最后拿到手的成果：仓库、文档、表格、照片、一句结论）和**过程**（按时间排好的开发日志/复盘）。站点按 **Altare 永远免费（Always Free）** 套餐的额度设计：一个只读的静态站点服务器，所有页面在构建时生成，运行时零第三方依赖。
 
@@ -22,7 +22,7 @@
 需要 Node.js 20+（Altare 默认提供 Node.js 24）。
 
 ```bash
-npm install          # 或 pnpm install（仓库带 pnpm-lock.yaml 与 .npmrc）
+npm install          # 或 pnpm install（仓库带 pnpm-lock.yaml 与 pnpm-workspace.yaml）
 npm run dev          # 构建 + 启动 http://localhost:4321 + 监听内容变化自动重建
 ```
 
@@ -133,6 +133,7 @@ draft: false                # true 时构建跳过（加 --drafts 或 INCLUDE_DR
 - `content/posts/2026-12-25-01-read-the-free-plan.md`（日志：读免费套餐）
 - `content/posts/2026-12-25-02-static-first-build.md`（教程：静态生成与零依赖服务器）
 - `content/posts/2026-12-25-03-retain-and-process.md`（灵感：留存与过程的内容模型）
+- `content/posts/2026-12-26-go-live.md`（日志：上线日——规格调整、部署钩子 + GitHub Webhook 自动部署）
 
 记录下一个项目：
 
@@ -174,19 +175,19 @@ npm run dev    # 预览；改完 npm run check 再提交
 
 ## 性能预算（`npm run check` 实测）
 
-预算写死在 `scripts/check.mjs`，超标或有死链就返回非零退出码。当前构建（1 个项目、3 篇记录、4 件留存物、10 个 HTML）：
+预算写死在 `scripts/check.mjs`，超标或有死链就返回非零退出码。当前构建（1 个项目、4 篇记录、5 件留存物、11 个 HTML）：
 
 | 资源（首页加载） | 原始 | gzip | brotli | 预算（传输） |
 | --- | --- | --- | --- | --- |
-| `index.html` | 15.1 KB | 4.4 KB | **3.4 KB** | 12 KB |
+| `index.html` | 16.9 KB | 4.7 KB | **3.7 KB** | 12 KB |
 | `site.<hash>.css`（Neutral 令牌 + 站点样式 + 代码高亮） | 63.0 KB | 10.7 KB | **9.4 KB** | 12 KB |
 | `theme-init.<hash>.js` + `client.<hash>.js` | 14.3 KB | 4.5 KB | **3.7 KB** | 6 KB |
 | `fraunces.<hash>.woff2`（拉丁子集，可变字重） | 35.6 KB | — | **35.6 KB** | 40 KB |
-| **首页首屏合计** | **128.1 KB** | — | **≈ 52.1 KB** | 96 KB |
+| **首页首屏合计** | **129.9 KB** | — | **≈ 52.3 KB** | 96 KB |
 
-- 最大的 HTML 页面 brotli 后 3.7 KB（`/log/2026-12-25-01-read-the-free-plan/`），全部 10 个页面中位 3.2 KB。
-- `search.json` brotli 后 2.0 KB，只在第一次打开搜索框时加载。
-- `dist/` 共 20 个文件（另有对应的 `.br`/`.gz`），原始约 243 KB，预压缩合计约 85 KB。
+- 最大的 HTML 页面 brotli 后 4.2 KB（`/log/2026-12-26-go-live/`），全部 11 个页面中位 3.2 KB。
+- `search.json` brotli 后 2.5 KB，只在第一次打开搜索框时加载。
+- `dist/` 共 21 个文件（另有对应的 `.br`/`.gz`），原始约 269 KB，预压缩合计约 92 KB。
 - 构建约 0.4 秒；运行时没有外部请求（字体、样式、脚本、图标全部同源自托管，不依赖 Google Fonts/CDN，国内网络同样可用）。
 
 其他取舍：
@@ -200,20 +201,43 @@ npm run dev    # 预览；改完 npm run check 再提交
 
 ## 部署到 Altare
 
-### 方式 A：控制台（GitHub 自动部署）
+### 当前线上部署（2026-12-26）
+
+| 项 | 值 |
+| --- | --- |
+| 应用 | `savepoint`（Altare App Hosting，接入方式：粘贴公开仓库地址） |
+| 地址 | <https://savepoint.go.altare.global>（默认 HTTPS 域名，自动证书；与 `site.config.mjs` 的 `url` 一致） |
+| 仓库 / 分支 | `Brobikari/savepoint-blog` · `main`（公开） |
+| 区域 / 运行时 | Singapore · Node.js 24 |
+| 规格 | **0.5 GiB 内存 · 50% CPU · 2 GiB 磁盘**（满配 4 GiB / 125% / 15 GiB 在创建时被拒：「该区域目前没有足够空间容纳此规模的应用」；实测常驻内存约 0.04 GiB、CPU 不到 1%） |
+| 构建 / 启动 | 安装 `npm install --no-audit --no-fund` · 构建 `npm run build` · 启动 `npm start` |
+| 健康检查路径 | `/health`（部署 → 设置） |
+| 自动部署 | Altare 部署钩子 `github-push`（分支 `main`）← GitHub 仓库 Webhook（`push` 事件，`application/json`）——`git push` 后自动构建上线 |
+| 手动部署 | 控制台应用页「部署 → 部署最新版本」（或部署历史里回滚到任意一次提交） |
+
+说明：
+
+- 用「粘贴公开仓库地址」接入时没有安装 GitHub App，GitHub 的 push 不会直接通知 Altare（部署页会写 *Pushes are ignored; deploy by hand*），所以用 **部署钩子 + GitHub Webhook** 把两者接起来。部署钩子的 URL 含密钥，只保存在 Altare 控制台与 GitHub Webhook 配置里，不写进仓库。
+- GitHub Webhook 的投递记录可能显示「超时」：Altare 的部署钩子要等构建完成才回应，超过了 GitHub 的等待时间；部署实际已被触发（可用 `/health` 的 `uptime` 是否归零、以及线上是否出现新内容来确认）。
+- 控制台里可能出现黄色提示「GitHub 账号已断开连接……公开仓库仍可部署；如需部署私有仓库，请在团队 → 设置中重新连接该账户」：只影响私有仓库，本站不受影响。
+
+### 方式 A：控制台从零创建
 
 1. 把本仓库推到 GitHub（`git init` → 首次提交 → push）。
-2. 打开 `console.altare.gg` → **应用 → New app → GitHub repository**，连接 GitHub 并选择该仓库（公开仓库也可以直接粘贴地址）。
-3. 核对 **Build and run**：运行时应被识别为 Node.js；若不是，手动设为：
-   - Install：`npm install`（或 `pnpm install`）
+2. 打开 `console.altare.gg` → **应用 → New app → GitHub repository**。公开仓库可以直接粘贴地址（不安装 GitHub App，后续不会自动收到 push，需按下文配部署钩子）；私有仓库需先 **Connect GitHub** 安装 Altare 的 GitHub App。
+3. 核对 **Build and run**：运行时应被识别为 Node.js；手动设为运行时 Node.js 24，命令：
+   - Install：`npm install --no-audit --no-fund`
    - Build：`npm run build`
    - Start：`npm start`（与 `Procfile` 的 `web: node server.mjs` 一致）
-4. 区域与规格保持默认（免费套餐的 1 个应用 / 4 GiB / 125% / 15 GiB 足够；实际占用极小）。
-5. 在 **Deployments → Settings → Health and caching** 把健康检查路径设为 `/health`。
+4. 选择区域。若用默认满配（4 GiB / 125% / 15 GiB）提示区域容量不足，把内存 / CPU / 磁盘调小（本站 0.5 GiB / 50% / 2 GiB 即可）再创建。
+5. 在 **部署 → 设置** 把健康检查路径设为 `/health`，保存。
 6. 创建应用，等待首次部署完成。地址形如 `https://<应用名>.go.altare.global`。
-7. 打开地址确认首页、`/projects/`、`/log/`、`/health` 正常；把 `site.config.mjs` 的 `url` 改成正式地址再 push 一次（让 canonical、RSS、sitemap 使用正确域名）。
+7. 打开地址确认首页、`/projects/`、`/log/`、`/health` 正常；把 `site.config.mjs` 的 `url` 改成正式地址再部署一次（让 canonical、RSS、sitemap 使用正确域名）。
+8. 配置推送自动部署（二选一）：
+   - **Connect GitHub**：在 Altare 部署设置附近连接 GitHub App，之后 push 自动部署；
+   - **部署钩子 + Webhook**：Altare「部署 → 部署钩子 → 新建钩子」（名称任意，分支 `main`）→ 复制生成的 URL → GitHub 仓库 `Settings → Webhooks → Add webhook`，Payload URL 填该 URL、Content type 选 `application/json`、事件选 *Just the push event* → 保存。
 
-之后每次 push 到分支都会自动重新构建上线；构建失败不会影响正在运行的旧版本，也可以在 Deployments → History 里回滚到任意一次提交。
+构建失败不会影响正在运行的旧版本，也可以在部署历史里回滚到任意一次提交。
 
 ### 方式 B：altr CLI
 
@@ -278,7 +302,7 @@ curl -s https://<你的地址>/feed.xml | head -c 300                           
 
 - **构建报「内容校验失败」**：按列出的文件与字段修正 front matter（状态/类型必须是约定值，日期 `YYYY-MM-DD`，`project` 必须存在对应项目文件）。
 - **`npm run new` 生成的 slug 太长或重复**：用 `--slug my-slug` 手动指定；重复时工具会自动追加 `-2`。
-- **Windows 路径过长导致安装失败**：仓库自带 `.npmrc`（`node-linker=hoisted`）扁平化 `node_modules`；仍失败时把项目放到更短的路径下。
+- **Windows 路径过长导致安装失败（用 pnpm 时）**：仓库的 `pnpm-workspace.yaml` 已设置 `nodeLinker: hoisted` 扁平化 `node_modules`；仍失败时把项目放到更短的路径下。Altare 构建用的是 npm，不受影响（`.npmrc` 已移除，部署日志里不再有未知配置告警）。
 - **端口被占用**：`PORT=4400 npm start`（PowerShell：`$env:PORT=4400; npm start`）。
 - **改了 `server.mjs` / `site.config.mjs` 没生效**：`npm run dev` 只监听 `content/`、`src/`、`public/`，改服务端或配置后重启它。
 

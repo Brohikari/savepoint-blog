@@ -1,0 +1,4 @@
+# pnpm 的项目设置（pnpm 10+ 从 .npmrc 迁到这里；.npmrc 只留给 npm，避免部署日志里出现未知配置告警）
+# Windows 长路径友好：扁平化 node_modules，避免 .pnpm 虚拟存储嵌套过深
+nodeLinker: hoisted
+autoInstallPeers: true
