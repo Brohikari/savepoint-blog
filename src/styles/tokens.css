@@ -1,0 +1,370 @@
+/*
+ * Astryx Neutral tokens — fallback stylesheet for projects that cannot install @astryxdesign/*
+ *
+ * Hand-transcribed from packages/themes/neutral/src/neutralTheme.ts and
+ * neutralPaletteRefs.generated.ts (Astryx 0.7.35, repo main, 2026-12-24).
+ * This is NOT the official built theme.css and contains NO component styles:
+ * it only defines the design tokens and a minimal base, so a non-React (or
+ * otherwise incompatible) project can match Astryx Neutral's look.
+ *
+ * Requires CSS light-dark(): Chrome/Edge 114+, Safari 17+, Firefox 125+ (Astryx Tier 2).
+ * Force a mode with <html data-theme="dark"> or <html data-theme="light">; omit it to follow the OS.
+ *
+ * Differences from the real Neutral theme (see references/fallback-tokens.md):
+ *   - no touch/narrow type adaptation (real Neutral raises base 14 -> 16px on coarse pointers below 1024px)
+ *   - no component-level overrides (selected-row weights, Badge fills, Card/Section padding, ...)
+ *   - no icons, no syntax theme
+ */
+
+:root,
+[data-astryx-theme='neutral'] {
+  color-scheme: light dark;
+
+  /* ---------------------------------------------------------------------
+   * Typography — Figtree (Neutral's family). The family is only NAMED here:
+   * load the font yourself (Google Fonts link or self-hosted @font-face),
+   * otherwise the fallback stack is used.
+   * ------------------------------------------------------------------- */
+  --font-family-body: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-heading: 'Figtree', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-family-code: ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+
+  --font-size-4xs: 0.375rem; /* 6px */
+  --font-size-3xs: 0.4375rem; /* 7px */
+  --font-size-2xs: 0.5rem; /* 8px */
+  --font-size-xs: 0.625rem; /* 10px */
+  --font-size-sm: 0.75rem; /* 12px */
+  --font-size-base: 0.875rem; /* 14px — base anchor */
+  --font-size-lg: 1.0625rem; /* 17px */
+  --font-size-xl: 1.25rem; /* 20px */
+  --font-size-2xl: 1.5rem; /* 24px */
+  --font-size-3xl: 1.8125rem; /* 29px */
+  --font-size-4xl: 2.1875rem; /* 35px */
+  --font-size-5xl: 2.625rem; /* 42px */
+
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+  --font-weight-bold: 700;
+
+  /* Semantic type scale. Neutral makes h3/h4 bold. */
+  --text-heading-1-size: var(--font-size-2xl);
+  --text-heading-1-weight: var(--font-weight-semibold);
+  --text-heading-1-leading: 1.3333;
+  --text-heading-2-size: var(--font-size-xl);
+  --text-heading-2-weight: var(--font-weight-semibold);
+  --text-heading-2-leading: 1.4;
+  --text-heading-3-size: var(--font-size-lg);
+  --text-heading-3-weight: var(--font-weight-bold);
+  --text-heading-3-leading: 1.4118;
+  --text-heading-4-size: var(--font-size-base);
+  --text-heading-4-weight: var(--font-weight-bold);
+  --text-heading-4-leading: 1.4286;
+  --text-heading-5-size: var(--font-size-sm);
+  --text-heading-5-weight: var(--font-weight-semibold);
+  --text-heading-5-leading: 1.6667;
+  --text-heading-6-size: var(--font-size-xs);
+  --text-heading-6-weight: var(--font-weight-semibold);
+  --text-heading-6-leading: 1.6;
+
+  --text-body-size: var(--font-size-base);
+  --text-body-weight: var(--font-weight-normal);
+  --text-body-leading: 1.4286;
+  --text-large-size: var(--font-size-lg);
+  --text-large-weight: var(--font-weight-semibold);
+  --text-large-leading: 1.4118;
+  --text-label-size: var(--font-size-base);
+  --text-label-weight: var(--font-weight-medium);
+  --text-label-leading: 1.4286;
+  --text-code-size: var(--font-size-base);
+  --text-code-weight: var(--font-weight-normal);
+  --text-code-leading: 1.4286;
+  --text-supporting-size: var(--font-size-sm);
+  --text-supporting-weight: var(--font-weight-normal);
+  --text-supporting-leading: 1.6667;
+
+  --text-display-1-size: var(--font-size-5xl);
+  --text-display-1-weight: var(--font-weight-normal);
+  --text-display-1-leading: 1.2381;
+  --text-display-2-size: var(--font-size-4xl);
+  --text-display-2-weight: var(--font-weight-normal);
+  --text-display-2-leading: 1.2571;
+  --text-display-3-size: var(--font-size-3xl);
+  --text-display-3-weight: var(--font-weight-normal);
+  --text-display-3-leading: 1.2414;
+
+  /* ---------------------------------------------------------------------
+   * Spacing — 4px base unit in rem (Core defaults; Neutral does not override)
+   * ------------------------------------------------------------------- */
+  --spacing-0: 0rem;
+  --spacing-0-5: 0.125rem;
+  --spacing-1: 0.25rem;
+  --spacing-1-5: 0.375rem;
+  --spacing-2: 0.5rem;
+  --spacing-3: 0.75rem;
+  --spacing-4: 1rem;
+  --spacing-5: 1.25rem;
+  --spacing-6: 1.5rem;
+  --spacing-7: 1.75rem;
+  --spacing-8: 2rem;
+  --spacing-9: 2.25rem;
+  --spacing-10: 2.5rem;
+  --spacing-11: 2.75rem;
+  --spacing-12: 3rem;
+
+  /* Control height, border, focus ring (Core defaults) */
+  --size-element-sm: 28px;
+  --size-element-md: 32px;
+  --size-element-lg: 36px;
+  --border-width: 1px;
+  --focus-outline-width: 2px;
+  --focus-outline-style: solid;
+  --focus-outline-color: var(--color-accent);
+  --focus-outline-offset: 3px;
+
+  /* ---------------------------------------------------------------------
+   * Radius — Neutral (slightly larger than Core defaults)
+   * ------------------------------------------------------------------- */
+  --radius-none: 0px;
+  --radius-inner: 0.375rem; /* 6px */
+  --radius-element: 0.625rem; /* 10px */
+  --radius-container: 0.75rem; /* 12px */
+  --radius-page: 1.75rem; /* 28px */
+  --radius-chat: 28px;
+  --radius-full: 9999px;
+  --radius-data-key: 2px;
+
+  /* ---------------------------------------------------------------------
+   * Color — semantic tokens. Every value is light-dark(light, dark).
+   * ------------------------------------------------------------------- */
+
+  /* Surfaces: body -> surface -> card -> popover */
+  --color-background-body: light-dark(#f1f1f1, #1b1b1b);
+  --color-background-surface: light-dark(#ffffff, #262626);
+  --color-background-card: light-dark(#ffffff, #1b1b1b);
+  --color-background-popover: light-dark(#ffffff, #1b1b1b);
+  --color-background-muted: light-dark(#f1f1f1, #1b1b1b);
+  --color-background-inverted: light-dark(#1b1b1b, #ffffff);
+  --color-background-error-inverted: light-dark(#af1320, #be4e49);
+
+  /* Accent — Neutral's accent is near-black / near-white, not blue */
+  --color-accent: light-dark(#1b1b1b, #f1f1f1);
+  --color-accent-muted: light-dark(#0000000e, #ffffff0c);
+  --color-on-accent: light-dark(#ffffff, #111111);
+  --color-neutral: light-dark(#0000000f, #ffffff1a);
+
+  /* Text */
+  --color-text-primary: light-dark(#000000, #ffffff);
+  --color-text-secondary: light-dark(#474747, #9e9e9e);
+  --color-text-disabled: light-dark(#919191, #525252);
+  --color-text-accent: light-dark(#1b1b1b, #f1f1f1);
+  --color-on-dark: #ffffff;
+  --color-on-light: #111111;
+
+  /* Icon */
+  --color-icon-primary: light-dark(#000000, #ffffff);
+  --color-icon-secondary: light-dark(#6a6a6a, #9e9e9e);
+  --color-icon-disabled: light-dark(#919191, #525252);
+  --color-icon-accent: light-dark(#1b1b1b, #f1f1f1);
+
+  /* Borders */
+  --color-border: light-dark(#00000014, #ffffff1a);
+  --color-border-emphasized: light-dark(#d4d4d4, #525252);
+  --color-border-control: light-dark(#d4d4d4, #525252);
+
+  /* Overlays and effects */
+  --color-overlay: light-dark(#00000080, #000000cc);
+  --color-overlay-hover: light-dark(#0000000d, #ffffff0d);
+  --color-overlay-pressed: light-dark(#0000001a, #ffffff1a);
+  --color-skeleton: light-dark(#d4d4d4, #525252);
+  --color-track: light-dark(#c6c6c6, #5e5e5e);
+  --color-shadow: light-dark(#0000001a, #0000004d);
+  --color-tint-hover: light-dark(#000000, #ffffff);
+
+  /* Status — strong fills pair with --color-on-<status>; pale fills with --color-on-<status>-muted */
+  --color-info: light-dark(#0074e2, #6d9cfe);
+  --color-on-info: light-dark(#ffffff, #111111);
+  --color-info-muted: light-dark(#b9d7ff, #88bcff3d);
+  --color-on-info-muted: light-dark(#003978, #a1caff);
+
+  --color-success: light-dark(#198100, #64af4c);
+  --color-on-success: light-dark(#ffffff, #111111);
+  --color-success-muted: light-dark(#bce0bb, #90ca903d);
+  --color-on-success-muted: light-dark(#00490b, #aad4a9);
+
+  --color-warning: #ffce2f;
+  --color-on-warning: #111111;
+  --color-warning-muted: light-dark(#fae19e, #e2b6233d);
+  --color-on-warning-muted: light-dark(#4b3900, #e3c36c);
+
+  --color-error: light-dark(#c9303a, #ff705d);
+  --color-on-error: light-dark(#ffffff, #111111);
+  --color-error-muted: light-dark(#ffc4be, #ff98903d);
+  --color-on-error-muted: light-dark(#76000c, #ffaea7);
+
+  /* Status text / icon / border on the page or a card (>= 4.5:1) */
+  --color-text-info: light-dark(#0067ce, #a1caff);
+  --color-text-success: light-dark(#2f7d33, #90ca90);
+  --color-text-warning: light-dark(#836700, #e3c36c);
+  --color-text-error: light-dark(#c0262c, #ffaea7);
+  --color-icon-info: var(--color-text-info);
+  --color-icon-success: var(--color-text-success);
+  --color-icon-warning: var(--color-text-warning);
+  --color-icon-error: var(--color-text-error);
+  --color-border-info: var(--color-text-info);
+  --color-border-success: var(--color-text-success);
+  --color-border-warning: var(--color-text-warning);
+  --color-border-error: var(--color-text-error);
+
+  /* Ten hues: background (pale fill) / border / icon / text */
+  --color-background-blue: light-dark(#b9d7ff, #253c5a);
+  --color-border-blue: light-dark(#a1caff, #529fff);
+  --color-icon-blue: light-dark(#003978, #88bcff);
+  --color-text-blue: light-dark(#003978, #a1caff);
+
+  --color-background-cyan: light-dark(#9ae2f4, #274046);
+  --color-border-cyan: light-dark(#85d5e9, #49adc4);
+  --color-icon-cyan: light-dark(#004351, #71c7dd);
+  --color-text-cyan: light-dark(#004351, #85d5e9);
+
+  --color-background-gray: light-dark(#e2e2e2, #303030);
+  --color-border-gray: light-dark(#d4d4d4, #262626);
+  --color-icon-gray: light-dark(#474747, #9e9e9e);
+  --color-text-gray: light-dark(#1b1b1b, #d4d4d4);
+
+  --color-background-green: light-dark(#bce0bb, #2b422b);
+  --color-border-green: light-dark(#aad4a9, #6ab26b);
+  --color-icon-green: light-dark(#00490b, #90ca90);
+  --color-text-green: light-dark(#00490b, #90ca90);
+
+  --color-background-orange: light-dark(#ffc7a1, #503424);
+  --color-border-orange: light-dark(#ffc7a1, #e97e1d);
+  --color-icon-orange: light-dark(#622700, #ff9e55);
+  --color-text-orange: light-dark(#622700, #ffb37e);
+
+  --color-background-pink: light-dark(#ffc0d7, #572b3d);
+  --color-border-pink: light-dark(#ffc0d7, #fc78b1);
+  --color-icon-pink: light-dark(#70003f, #ff90bd);
+  --color-text-pink: light-dark(#70003f, #ffa9ca);
+
+  --color-background-purple: light-dark(#f7d5ff, #4a2f51);
+  --color-border-purple: light-dark(#f3bfff, #d885eb);
+  --color-icon-purple: light-dark(#5c0e6c, #e496f6);
+  --color-text-purple: light-dark(#5c0e6c, #efa8ff);
+
+  --color-background-red: light-dark(#ffc4be, #5b2b28);
+  --color-border-red: light-dark(#ffaea7, #fa6762);
+  --color-icon-red: light-dark(#76000c, #ff9890);
+  --color-text-red: light-dark(#76000c, #ffaea7);
+
+  --color-background-teal: light-dark(#a9e2d6, #28413c);
+  --color-border-teal: light-dark(#90d7c8, #34b5a1);
+  --color-icon-teal: light-dark(#00463d, #74ccbb);
+  --color-text-teal: light-dark(#00463d, #90d7c8);
+
+  --color-background-yellow: light-dark(#fae19e, #453a1c);
+  --color-border-yellow: light-dark(#e3c36c, #c29900);
+  --color-icon-yellow: light-dark(#4b3900, #eec448);
+  --color-text-yellow: light-dark(#4b3900, #eec448);
+
+  /* ---------------------------------------------------------------------
+   * Shadows — Neutral. Dark mode adds a 1px white inset "bezel" on every edge.
+   * Pick a level by how far the surface sits from the page, not by looks.
+   * ------------------------------------------------------------------- */
+  --shadow-low:
+    0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)),
+    0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)),
+    inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%));
+  --shadow-med:
+    0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)),
+    0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+    inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%));
+  --shadow-high:
+    0 4px 6px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)),
+    0 12px 24px light-dark(oklch(0 0 0 / 15%), oklch(0 0 0 / 70%)),
+    inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 15%));
+
+  /* Inset rings for input states (not elevation) */
+  --shadow-inset-hover: inset 0px 0px 0px 2px #0074e24d;
+  --shadow-inset-selected: inset 0px 0px 0px 2px #0074e280;
+  --shadow-inset-success: inset 0px 0px 0px 2px #2f7d334d;
+  --shadow-inset-warning: inset 0px 0px 0px 2px #f8d36a4d;
+  --shadow-inset-error: inset 0px 0px 0px 2px #de47454d;
+
+  /* ---------------------------------------------------------------------
+   * Motion — Neutral: fast 125ms, medium 300ms, slow 700ms, ratio 0.75
+   * (min = base x ratio, max = base / ratio, rounded to 5ms)
+   * ------------------------------------------------------------------- */
+  --duration-fast-min: 95ms;
+  --duration-fast: 125ms;
+  --duration-fast-max: 165ms;
+  --duration-medium-min: 225ms;
+  --duration-medium: 300ms;
+  --duration-medium-max: 400ms;
+  --duration-slow-min: 525ms;
+  --duration-slow: 700ms;
+  --duration-slow-max: 935ms;
+  --duration-exit: var(--duration-fast);
+
+  --ease-standard: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-entrance: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-move: cubic-bezier(0.24, 1, 0.4, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 0.6, 0.6);
+
+  /* ---------------------------------------------------------------------
+   * Data visualization — categorical series colors (one per series)
+   * ------------------------------------------------------------------- */
+  --color-data-categorical-blue: light-dark(#1e81f0, #5aa0f8);
+  --color-data-categorical-orange: light-dark(#d97000, #eb9352);
+  --color-data-categorical-purple: light-dark(#9f3cb5, #b870c9);
+  --color-data-categorical-green: light-dark(#4a984c, #85bb85);
+  --color-data-categorical-pink: light-dark(#e25796, #fd92bd);
+  --color-data-categorical-cyan: light-dark(#00859d, #35a0b7);
+  --color-data-categorical-red: light-dark(#ed5753, #ee736c);
+  --color-data-categorical-teal: light-dark(#009986, #4fb1a0);
+  --color-data-categorical-brown: light-dark(#9e5500, #c67e35);
+  --color-data-categorical-indigo: light-dark(#7b80fa, #a8b2ff);
+  --color-data-neutral: light-dark(#848484, #9e9e9e);
+}
+
+/* Mode override, mirroring Astryx's reset.css */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+
+/* -----------------------------------------------------------------------
+ * Minimal base. Layered, so any unlayered project CSS wins over it.
+ * --------------------------------------------------------------------- */
+@layer astryx-fallback {
+  body {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-base);
+    line-height: var(--text-body-leading);
+    color: var(--color-text-primary);
+    background: var(--color-background-body);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* One focus ring for the whole system: 2px accent at 3px offset, keyboard only */
+  :focus-visible {
+    outline: var(--focus-outline-width) var(--focus-outline-style) var(--focus-outline-color);
+    outline-offset: var(--focus-outline-offset);
+  }
+
+  /* Hover is an enhancement: guard it so touch never gets a stuck hover state */
+  @media (hover: hover) {
+    .ax-hoverable:hover {
+      background-color: var(--color-overlay-hover);
+    }
+  }
+
+  /* Press feedback: a transient overlay, never a layout change */
+  .ax-pressable:active {
+    background-color: var(--color-overlay-pressed);
+  }
+}

@@ -1,0 +1,69 @@
+/* 代码高亮：只给 highlight.js 的 token 类上色，颜色全部来自站点令牌 */
+.hljs-comment,
+.hljs-quote {
+  font-style: italic;
+  color: var(--sp-ink-3);
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-literal,
+.hljs-doctag,
+.hljs-name,
+.hljs-section {
+  color: var(--sp-seal-ink);
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-addition,
+.hljs-template-tag,
+.hljs-template-variable {
+  color: var(--sp-jade-ink);
+}
+
+.hljs-number,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-meta,
+.hljs-attr,
+.hljs-attribute,
+.hljs-variable,
+.hljs-link {
+  color: var(--sp-ochre-ink);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-title.class_,
+.hljs-built_in,
+.hljs-type,
+.hljs-class .hljs-title,
+.hljs-selector-id,
+.hljs-selector-class {
+  color: var(--sp-azure-ink);
+}
+
+.hljs-property,
+.hljs-params,
+.hljs-punctuation,
+.hljs-operator {
+  color: var(--sp-ink);
+}
+
+.hljs-params {
+  color: var(--sp-ink-2);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 700;
+}
+
+.hljs-deletion {
+  color: var(--sp-seal-ink);
+  text-decoration: line-through;
+}

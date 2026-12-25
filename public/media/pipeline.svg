@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 372" role="img" aria-labelledby="t d">
+  <title id="t">存档点的构建与运行流程</title>
+  <desc id="d">content 目录里的 Markdown 经过构建脚本预渲染、哈希和预压缩，生成 dist 静态目录，由零依赖的 server.mjs 分发给浏览器。整个过程只占一个 Altare 免费应用。</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M1 1.5 8.5 5 1 8.5" fill="none" stroke="#56665f" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+    <style>
+      .sans { font-family: 'Noto Sans SC', 'Microsoft YaHei', 'PingFang SC', 'Segoe UI', sans-serif; }
+      .serif { font-family: 'Noto Serif SC', 'Songti SC', 'SimSun', Georgia, serif; }
+      .mono { font-family: ui-monospace, 'Cascadia Mono', Consolas, 'SF Mono', Menlo, monospace; }
+    </style>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="370" rx="22" fill="#f8faf6" stroke="#c6d0c7" stroke-width="2"/>
+
+  <text x="40" y="58" class="serif" font-size="25" font-weight="600" fill="#15201c" letter-spacing="0.5">一次构建，一个很轻的运行时</text>
+  <text x="40" y="86" class="sans" font-size="14" fill="#56665f">渲染、哈希、压缩全部在部署时完成；访客到来时，服务器只负责把静态文件发出去。</text>
+
+  <!-- 1 content -->
+  <rect x="40" y="118" width="188" height="130" rx="14" fill="#eef2ec" stroke="#93a39a" stroke-width="1.5"/>
+  <text x="60" y="152" class="mono" font-size="15" font-weight="600" fill="#15201c">content/</text>
+  <text x="60" y="181" class="sans" font-size="14" fill="#3b4b44">项目 · 过程记录 · 页面</text>
+  <text x="60" y="205" class="sans" font-size="13" fill="#56665f">全部是仓库里的 Markdown</text>
+  <text x="60" y="228" class="sans" font-size="13" fill="#1b634f">真正的「留存」在这里</text>
+
+  <path d="M236 183h26" fill="none" stroke="#56665f" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 2 build -->
+  <rect x="272" y="118" width="236" height="130" rx="14" fill="#f4d9cf" stroke="#b93a1f" stroke-width="1.5"/>
+  <text x="292" y="152" class="mono" font-size="15" font-weight="600" fill="#9e2f17">scripts/build.mjs</text>
+  <text x="292" y="181" class="sans" font-size="14" fill="#3b2119">预渲染每一页为 HTML</text>
+  <text x="292" y="205" class="sans" font-size="14" fill="#3b2119">资源加内容哈希 · 可长期缓存</text>
+  <text x="292" y="229" class="sans" font-size="14" fill="#3b2119">Brotli / gzip 预压缩</text>
+
+  <path d="M516 183h26" fill="none" stroke="#56665f" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 3 dist -->
+  <rect x="552" y="118" width="164" height="130" rx="14" fill="#eef2ec" stroke="#93a39a" stroke-width="1.5"/>
+  <text x="572" y="152" class="mono" font-size="15" font-weight="600" fill="#15201c">dist/</text>
+  <text x="572" y="181" class="sans" font-size="14" fill="#3b4b44">HTML · CSS · JS · 字体</text>
+  <text x="572" y="205" class="sans" font-size="13" fill="#56665f">每个文件旁边带 .br / .gz</text>
+  <text x="572" y="228" class="sans" font-size="13" fill="#56665f">feed.xml · search.json</text>
+
+  <path d="M724 183h26" fill="none" stroke="#56665f" stroke-width="1.8" marker-end="url(#arrow)"/>
+
+  <!-- 4 server -->
+  <rect x="760" y="118" width="162" height="130" rx="14" fill="#cfe4da" stroke="#1d6a55" stroke-width="1.5"/>
+  <text x="780" y="152" class="mono" font-size="15" font-weight="600" fill="#1b634f">server.mjs</text>
+  <text x="780" y="181" class="sans" font-size="14" fill="#16332b">零依赖 · 只读文件流</text>
+  <text x="780" y="205" class="sans" font-size="14" fill="#16332b">ETag · 304 · 安全响应头</text>
+  <text x="780" y="228" class="sans" font-size="14" fill="#16332b">/health 健康检查</text>
+
+  <!-- Altare strip -->
+  <rect x="40" y="276" width="882" height="62" rx="14" fill="#fbfcf9" stroke="#c6d0c7" stroke-width="1.5" stroke-dasharray="5 5"/>
+  <text x="60" y="303" class="sans" font-size="13" fill="#56665f">Altare Always Free 上的占用</text>
+  <text x="60" y="324" class="sans" font-size="14" font-weight="600" fill="#15201c">1 个应用 · 4 GiB 内存 · 125% CPU · 15 GiB 磁盘</text>
+  <text x="470" y="303" class="sans" font-size="13" fill="#56665f">空闲时</text>
+  <text x="470" y="324" class="sans" font-size="14" font-weight="600" fill="#9e2f17">自动休眠 → 下次访问冷启动，静态服务几乎立刻可用</text>
+  <text x="906" y="303" class="sans" font-size="13" fill="#56665f" text-anchor="end">图片放 U3</text>
+  <text x="906" y="324" class="sans" font-size="14" font-weight="600" fill="#1b634f" text-anchor="end">不占应用磁盘</text>
+</svg>

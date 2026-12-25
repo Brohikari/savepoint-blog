@@ -1,0 +1,16 @@
+# 依赖与构建产物
+node_modules/
+dist/
+
+# 本地工具配置（本机的预览启动配置，指向本机 node 路径）
+.claude/
+
+# 本地/系统文件
+.DS_Store
+Thumbs.db
+*.log
+
+# 本地环境变量（不要把密钥提交进仓库）
+.env
+.env.*
+!.env.example
