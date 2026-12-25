@@ -1,7 +1,7 @@
 ---
 title: "留存与过程：给每个项目建一份档案"
 date: 2026-12-25
-project: savepoint-blog
+project: ai-da-jian-ge-ren-bo-ke
 kind: 灵感
 tags: [记录方法, 内容模型]
 summary: "为什么把内容分成「项目」和「过程记录」两种，而不是只写时间线式的博客文章。"
@@ -17,12 +17,12 @@ summary: "为什么把内容分成「项目」和「过程记录」两种，而�
 - **过程记录（过程）**：一篇一页，就是普通的时间线文章。区别只在 front matter 里多了一个 `project` 字段。
 
 ```yaml
-# content/posts/2026-12-25-static-first-build.md
+# content/posts/2026-12-25-02-static-first-build.md
 ---
 title: "静态生成，再加一个很笨的服务器"
 date: 2026-12-25
-project: savepoint-blog   # 关联项目
-kind: 教程                 # 日志 / 复盘 / 教程 / 灵感
+project: ai-da-jian-ge-ren-bo-ke   # 关联项目
+kind: 教程                          # 日志 / 复盘 / 教程 / 灵感
 tags: [Node.js, 性能]
 ---
 ```

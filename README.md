@@ -11,7 +11,7 @@
 - 标签页、关于页、站内搜索（`Ctrl/⌘ + K`）、深浅色切换、RSS、sitemap、404
 - 全部内容都是仓库里的 Markdown；`npm run check` 做性能预算与死链自检
 
-> 示例内容：`balcony-tomatoes`（阳台番茄）、`old-laptop-homeserver`（旧笔记本家庭服务器）、`pour-over-coffee`（手冲咖啡参数库）这三个项目及其记录都是演示用的**示例**（页面上有提示）。替换成你自己的，或者直接删掉对应文件再构建。
+> 当前内容：真实项目「ai搭建个人博客」（`content/projects/ai-da-jian-ge-ren-bo-ke.md`）和它的 3 篇过程记录（`content/posts/2026-12-25-01…03`），记录的是这个站点自己从读套餐到搭建完成的过程。想放演示页时，可以在 front matter 里写 `sample: true`，页面底部会显示「示例内容」提示。
 
 ---
 
@@ -74,20 +74,20 @@ Procfile             web: node server.mjs（Altare 启动命令）
 
 ```yaml
 ---
-title: "旧笔记本改家庭服务器"
+title: "项目名称"
 status: "已完成"            # 进行中 / 已完成 / 搁置 / 归档（必填）
 started: 2026-10-02         # 必填；「进行中」且不写 ended 时会一直画到今天
 ended: 2026-10-19           # 结束或暂停的日期；非「进行中」不写则视为开始当天结束
 summary: "一句话说明这个项目是什么。"   # 必填，显示在首页和项目列表
-tags: [折腾, Linux, 硬件]
+tags: [标签一, 标签二]
 sample: false               # true 时页面底部显示「示例内容」提示
 links:                      # 可选的站外/站内链接
   - label: "GitHub"
     url: "https://github.com/you/repo"
 artifacts:                  # 留存物清单（可留空，但会提醒）
   - kind: repo              # repo | site | doc | file | image | data | note
-    title: "docker-compose 配置"
-    path: "~/homeserver/docker-compose.yml"   # 本地路径或位置说明
+    title: "源码仓库"
+    path: "~/projects/xxx"                    # 本地路径或位置说明
     note: "一句话说明"
   - kind: doc
     title: "部署笔记"
@@ -106,11 +106,11 @@ outcome: "一段结论，支持 **加粗**。最后拿到了什么。"
 
 ```yaml
 ---
-title: "合盖不睡、硬盘休眠与定时备份：三个必须记下来的坑"
+title: "这篇记录讲了什么"
 date: 2026-10-19            # 必填
-project: old-laptop-homeserver   # 可选；关联后自动进入项目时间线与首页年表的圆点
+project: ai-da-jian-ge-ren-bo-ke   # 可选；关联后自动进入项目时间线与首页年表的圆点
 kind: 教程                  # 日志 / 复盘 / 教程 / 灵感（不写默认「日志」）
-tags: [Linux, 家庭网络, 踩坑]
+tags: [标签一, 标签二]
 summary: "可选；不写会自动取正文开头作为摘要"
 updated: 2026-10-20         # 可选，「修订于」会显示在文章页
 draft: false                # true 时构建跳过（加 --drafts 或 INCLUDE_DRAFTS=1 可预览）
@@ -125,13 +125,20 @@ draft: false                # true 时构建跳过（加 --drafts 或 INCLUDE_DR
 - 外链会自动加 `target="_blank" rel="noopener noreferrer"`。
 - 内容有任何校验错误（状态拼错、日期不合法、`project` 找不到、slug 重复），构建会直接失败并列出全部问题。
 
-### 用完示例之后
+### 当前内容与下一个项目
 
-想清空示例，删除这些文件再 `npm run build` 即可：
+- `content/projects/ai-da-jian-ge-ren-bo-ke.md`：项目「ai搭建个人博客」（进行中，2026-12-25 起）。
+- `content/posts/2026-12-25-01-read-the-free-plan.md`（日志：读免费套餐）
+- `content/posts/2026-12-25-02-static-first-build.md`（教程：静态生成与零依赖服务器）
+- `content/posts/2026-12-25-03-retain-and-process.md`（灵感：留存与过程的内容模型）
 
-- `content/projects/balcony-tomatoes.md`、`old-laptop-homeserver.md`、`pour-over-coffee.md`
-- `content/posts/2026-03-08-sowing.md`、`2026-05-20-first-flower.md`、`2026-08-16-tomato-retro.md`、`2026-10-02-why-old-laptop.md`、`2026-10-19-homeserver-pitfalls.md`、`2026-06-01-coffee-card.md`、`2026-07-12-coffee-paused.md`
-- 保留 `savepoint-blog` 项目及其三篇记录，或一并替换成你自己的第一个项目。
+记录下一个项目：
+
+```bash
+npm run new -- project "项目名" --status 进行中 --tags 标签一,标签二
+npm run new -- post "第一篇过程记录" --project <项目slug> --kind 日志 --tags 标签一
+npm run dev    # 预览；改完 npm run check 再提交
+```
 
 站名、作者、正式域名、导航在 `site.config.mjs`；`content/pages/about.md` 是「关于」页。
 
@@ -148,7 +155,7 @@ draft: false                # true 时构建跳过（加 --drafts 或 INCLUDE_DR
 | 应用名额 **1 个**、额外端口需付费 | 只能有一个应用、一个对外入口 | 不做前后端分离、不单独起 CMS；整站一个 Node 进程监听 `$PORT` |
 | 内存 **4 GiB** · CPU **125%** | 跑得动 Node，但别在请求里干重活 | 全部页面构建时预渲染；运行时只做文件流（`server.mjs` 只 import `node:http/fs/path`），常驻内存几十 MB 量级 |
 | 空闲时 **自动休眠** | 没人看时不耗资源；下一位访客要等冷启动 | 启动零初始化：不连库、不建索引、不加载框架、不读配置外的文件；`theme-init` 与 `client.js` 极小；HTML 不依赖任何运行时模板 |
-| 应用磁盘 **15 GiB** | 代码与静态产物随便放，照片别放 | 整个 `dist/` 预压缩后约 **126 KB**；媒体约定放 U3（10 GB、无出口流量费），Markdown 里用外链；`public/media` 只放小 SVG |
+| 应用磁盘 **15 GiB** | 代码与静态产物随便放，照片别放 | 整个 `dist/` 预压缩后约 **85 KB**；媒体约定放 U3（10 GB、无出口流量费），Markdown 里用外链；`public/media` 只放小 SVG |
 | 快照 **3 个/团队** · 日志 **3 天** | 不能当备份；出问题要趁早看日志 | 真正的留存是 git 仓库里的 `content/**/*.md`；`dist/` 随时可重建。部署前跑 `npm run check`，把问题拦在本地 |
 | U3 **10 GB** / 5 桶 · **10 个访问密钥** | 大量图片、附件、原始素材的落脚点 | 当前不使用；需要时把图片上传 U3，front matter 里直接写 URL（CSP `img-src` 已允许 `https:`） |
 | KV **1 GB** · 300 万读 / 30 万写每月 | 适合计数、留言这类小状态 | 当前不使用。只读博客不需要数据库；要加浏览计数再开（见下方「可选扩展」） |
@@ -165,24 +172,24 @@ draft: false                # true 时构建跳过（加 --drafts 或 INCLUDE_DR
 
 ## 性能预算（`npm run check` 实测）
 
-预算写死在 `scripts/check.mjs`，超标或有死链就返回非零退出码。当前构建（4 个项目、10 篇记录、12 件留存物、20 个 HTML）：
+预算写死在 `scripts/check.mjs`，超标或有死链就返回非零退出码。当前构建（1 个项目、3 篇记录、4 件留存物、10 个 HTML）：
 
 | 资源（首页加载） | 原始 | gzip | brotli | 预算（传输） |
 | --- | --- | --- | --- | --- |
-| `index.html` | 21.0 KB | 5.6 KB | **4.3 KB** | 12 KB |
+| `index.html` | 15.1 KB | 4.4 KB | **3.4 KB** | 12 KB |
 | `site.<hash>.css`（Neutral 令牌 + 站点样式 + 代码高亮） | 63.0 KB | 10.7 KB | **9.4 KB** | 12 KB |
-| `theme-init.<hash>.js` + `client.<hash>.js` | 14.1 KB | 4.3 KB | **3.5 KB** | 6 KB |
+| `theme-init.<hash>.js` + `client.<hash>.js` | 14.3 KB | 4.5 KB | **3.7 KB** | 6 KB |
 | `fraunces.<hash>.woff2`（拉丁子集，可变字重） | 35.6 KB | — | **35.6 KB** | 40 KB |
-| **首页首屏合计** | **133.7 KB** | — | **≈ 52.9 KB** | 96 KB |
+| **首页首屏合计** | **128.1 KB** | — | **≈ 52.1 KB** | 96 KB |
 
-- 最大的 HTML 页面 brotli 后 4.4 KB（`/log/`），全部 20 个页面中位 3.0 KB。
-- `search.json` brotli 后 5.9 KB，只在第一次打开搜索框时加载。
-- `dist/` 共 30 个文件（另有对应的 `.br`/`.gz`），原始约 398 KB，预压缩合计约 126 KB。
-- 构建约 0.5 秒；运行时没有外部请求（字体、样式、脚本、图标全部同源自托管，不依赖 Google Fonts/CDN，国内网络同样可用）。
+- 最大的 HTML 页面 brotli 后 3.7 KB（`/log/2026-12-25-01-read-the-free-plan/`），全部 10 个页面中位 3.2 KB。
+- `search.json` brotli 后 2.0 KB，只在第一次打开搜索框时加载。
+- `dist/` 共 20 个文件（另有对应的 `.br`/`.gz`），原始约 243 KB，预压缩合计约 85 KB。
+- 构建约 0.4 秒；运行时没有外部请求（字体、样式、脚本、图标全部同源自托管，不依赖 Google Fonts/CDN，国内网络同样可用）。
 
 其他取舍：
 
-- **零框架**：没有客户端框架与运行时模板；`client.js` 是一个约 13 KB 的 IIFE，只用浏览器原生能力（`<dialog>`、`fetch`、`localStorage`、`requestAnimationFrame`）。
+- **零框架**：没有客户端框架与运行时模板；`client.js` 是一个约 14 KB 的 IIFE，只用浏览器原生能力（`<dialog>`、`fetch`、`localStorage`、`requestAnimationFrame`）。
 - **字体**：标题用 Fraunces（拉丁/数字）+ 系统宋体（Noto Serif SC / 思源宋体 / 宋体）；正文是系统黑体栈。只自托管 1 个 35.6 KB 的拉丁子集，不加载动辄数 MB 的中文字体。
 - **渐进增强**：没有 JS 时，导航、列表、筛选器里的全部内容、深浅色（跟随系统 `light-dark()`）都可用；搜索按钮退化为去记录页的链接。
 - **安全响应头**：CSP（`script-src 'self'`，无内联脚本）、`X-Content-Type-Options: nosniff`、`X-Frame-Options: DENY`、`Referrer-Policy`、`Permissions-Policy`。路径穿越返回 400/404，非 GET/HEAD 返回 405。

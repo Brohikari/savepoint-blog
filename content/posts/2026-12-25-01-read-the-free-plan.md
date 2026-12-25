@@ -1,7 +1,7 @@
 ---
 title: "先把免费套餐读一遍：它到底限制了什么"
-date: 2026-12-24
-project: savepoint-blog
+date: 2026-12-25
+project: ai-da-jian-ge-ren-bo-ke
 kind: 日志
 tags: [Altare, 免费套餐, 选型]
 summary: "1 个应用、4 GiB 内存、125% CPU、15 GiB 磁盘，空闲还会休眠。逐条读完之后，技术方案其实已经被定得差不多了。"

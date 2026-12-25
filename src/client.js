@@ -258,7 +258,13 @@
       logItems.forEach(function (item) {
         var ok = true;
         keys.forEach(function (k) {
-          if (state[k] !== 'all' && item.dataset[k] !== state[k]) ok = false;
+          if (!ok || state[k] === 'all') return;
+          if (k === 'tag') {
+            // 标签是复数属性 data-tags（空格分隔），按整词匹配
+            ok = (' ' + (item.dataset.tags || '') + ' ').indexOf(' ' + state[k] + ' ') !== -1;
+          } else {
+            ok = item.dataset[k] === state[k];
+          }
         });
         if (ok && tokens.length) {
           var hay = item.dataset.search || '';
