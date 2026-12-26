@@ -433,7 +433,9 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
   }
 
   function cookieHeader(req, value, maxAge, opts = {}) {
-    const secure = String(req.headers['x-forwarded-proto'] || '').includes('https') || Boolean(req.socket.encrypted);
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    const secure = String(req.headers['x-forwarded-proto'] || '').includes('https') || Boolean(req.socket.encrypted) || !local;
     const name = opts.name || COOKIE_NAME;
     const cookiePath = opts.path || '/';
     const sameSite = opts.sameSite || 'Strict';
