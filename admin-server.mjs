@@ -446,10 +446,10 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
   function baseUrl(req) {
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
     const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
-    // Altare 等网关不一定转发协议头：本地开发用 http，其余（线上）一律 https
-    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() ||
-      (req.socket.encrypted || !local ? 'https' : 'http');
-    return `${proto}://${host}`;
+    // 网关回源是明文、转发的协议头可能是 http，不可信：只有本地开发才用 http，线上一律 https
+    const fwd = String(req.headers['x-forwarded-proto'] || '').toLowerCase();
+    const https = fwd.includes('https') || Boolean(req.socket.encrypted) || !local;
+    return `${https ? 'https' : 'http'}://${host}`;
   }
 
   function htmlMessage(res, status, title, detail) {
