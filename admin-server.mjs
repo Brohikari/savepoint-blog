@@ -440,10 +440,13 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
     return `${name}=${encodeURIComponent(value)}; Path=${cookiePath}; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
   }
 
-  /** 当前请求对外的站点地址（用于 OAuth 回调地址） */
+  /** 当前请求对外的站点地址（用于 OAuth 回调地址，必须与注册的 https 回调一致） */
   function baseUrl(req) {
-    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');
     const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+    const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/i.test(host);
+    // Altare 等网关不一定转发协议头：本地开发用 http，其余（线上）一律 https
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() ||
+      (req.socket.encrypted || !local ? 'https' : 'http');
     return `${proto}://${host}`;
   }
 
