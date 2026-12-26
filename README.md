@@ -2,7 +2,7 @@
 
 把做过的事，连同过程一起留下来的个人博客。
 
-> **当前线上地址**：<https://savepoint.go.altare.global>（Altare App Hosting · Singapore · 0.5 GiB / 50% / 2 GiB，源码仓库 `Brobikari/savepoint-blog`）。推送到 `main` → GitHub Webhook → Altare 部署钩子 → 自动构建上线。
+> **当前线上地址**：<https://savepoint.go.altare.global>（Altare App Hosting · Singapore · 0.5 GiB / 50% / 2 GiB，源码仓库 `Brohikari/savepoint-blog`）。推送到 `main` → GitHub Webhook → Altare 部署钩子 → 自动构建上线。站内编辑台在 `/admin`（需按「网页编辑台」一节配置两个环境变量后启用）。
 
 每个项目占一页，固定放两样东西：**留存**（最后拿到手的成果：仓库、文档、表格、照片、一句结论）和**过程**（按时间排好的开发日志/复盘）。站点按 **Altare 永远免费（Always Free）** 套餐的额度设计：一个只读的静态站点服务器，所有页面在构建时生成，运行时零第三方依赖。
 
@@ -12,8 +12,9 @@
 - 文章页：目录、代码高亮与复制、上下篇、所属项目进度
 - 标签页、关于页、站内搜索（`Ctrl/⌘ + K`）、深浅色切换、RSS、sitemap、404
 - 全部内容都是仓库里的 Markdown；`npm run check` 做性能预算与死链自检
+- **网页编辑台**（`/admin`，可选启用）：登录后在浏览器里新建 / 修改 / 删除记录与项目，保存即通过 GitHub API 提交并自动上线
 
-> 当前内容：真实项目「ai搭建个人博客」（`content/projects/ai-da-jian-ge-ren-bo-ke.md`）和它的 3 篇过程记录（`content/posts/2026-12-25-01…03`），记录的是这个站点自己从读套餐到搭建完成的过程。想放演示页时，可以在 front matter 里写 `sample: true`，页面底部会显示「示例内容」提示。
+> 当前内容：真实项目「ai搭建个人博客」（`content/projects/ai-da-jian-ge-ren-bo-ke.md`）和它的 4 篇过程记录（`content/posts/2026-12-25-01…03` 与 `2026-12-26-go-live.md`），记录的是这个站点自己从读套餐到搭建上线、配好自动部署的过程。想放演示页时，可以在 front matter 里写 `sample: true`，页面底部会显示「示例内容」提示。
 
 ---
 
@@ -63,7 +64,9 @@ scripts/
   dev.mjs            开发模式（构建 + 服务 + 监听重建）
   new.mjs            新建项目 / 记录的命令行
   check.mjs          自检（预算、死链、内容提醒）
-server.mjs           运行时：零依赖静态服务器（/health、预压缩、ETag、缓存与安全响应头）
+admin/               网页编辑台前端（index.html、app.css、app.js；只在设置 ADMIN_PASSWORD 后由服务器提供）
+admin-server.mjs     编辑台后端：登录会话、内容校验、GitHub Contents API 读写（只用 Node 内置模块）
+server.mjs           运行时：静态服务器（/health、预压缩、ETag、缓存与安全响应头）+ /admin 与 /api/admin/* 路由入口
 site.config.mjs      站名、作者、正式域名、导航、年表年份
 Procfile             web: node server.mjs（Altare 启动命令）
 ```
@@ -144,6 +147,62 @@ npm run dev    # 预览；改完 npm run check 再提交
 ```
 
 站名、作者、正式域名、导航在 `site.config.mjs`；`content/pages/about.md` 是「关于」页。
+
+---
+
+## 网页编辑台（`/admin`）
+
+在浏览器里直接改文章，不用换工具、不用连仓库。启用后打开 `https://savepoint.go.altare.global/admin`，输入管理密码即可。
+
+### 怎么工作
+
+- 编辑台是同一个 Node 进程里的几条路由（`admin-server.mjs`）：登录会话、内容列表、读取 / 保存 / 删除；前端是 `admin/` 里的静态页面（无框架）。
+- **保存 = 提交到 GitHub**：服务器用 `GITHUB_TOKEN` 调 GitHub Contents API，把文件写到 `content/posts|projects|pages/` 下的 `main` 分支；提交触发仓库已有的 push Webhook → Altare 部署钩子 → 自动重新构建上线（约 20～40 秒）。
+- 保存前服务器会校验内容（标题、日期格式、`kind` / `status` 取值、`draft`、关联项目是否存在等），校验不过不会提交；GitHub 上文件被别人改过会返回冲突提示（刷新后重试即可，不会覆盖）。
+- 不改运行时形态：没有数据库，站点页面仍是纯静态。
+
+### 启用（两个环境变量）
+
+在 Altare 控制台 → 应用 `savepoint` → **部署 → 设置 → 环境变量** 添加并保存（保存会触发一次重新部署）：
+
+| 变量 | 值 | 说明 |
+| --- | --- | --- |
+| `ADMIN_PASSWORD` | 你自己定的管理密码（长一点） | **必填**。没有它 `/admin` 与 `/api/admin/*` 不启用，访问会得到 404 |
+| `GITHUB_TOKEN` | GitHub **fine-grained PAT**（`github_pat_…`） | 读写仓库内容用。权限只要：Repository access 选 `Only select repositories` → `Brohikari/savepoint-blog`；Permissions → `Contents: Read and write`。没有它编辑台能登录、能看列表，但保存会提示未配置 |
+| `ADMIN_SESSION_SECRET` | 任意随机串（可选） | 用来派生登录 Cookie 的签名密钥；不设则从密码派生。改密码或想强制所有人重新登录时换一个 |
+| `GITHUB_REPO` / `GITHUB_BRANCH` | 默认 `Brohikari/savepoint-blog` / `main` | 可选，换仓库或分支时才需要 |
+
+创建 fine-grained PAT：GitHub 右上角头像 → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token；Token name 随意、Expiration 选你习惯的期限、Resource owner 选自己、Repository access 选 `Only select repositories` → `Brohikari/savepoint-blog`，Permissions 里把 **Contents** 设为 `Read and write`，生成后复制 `github_pat_…` 填进 `GITHUB_TOKEN`。令牌只存在 Altare 的环境变量里（平台加密存储）与 GitHub 一侧，不进仓库、不进日志。
+
+本地试用：在 PowerShell 里设好环境变量再 `npm run dev`，然后打开 `http://localhost:4321/admin`：
+
+```powershell
+$env:ADMIN_PASSWORD = "your-password"; $env:GITHUB_TOKEN = "github_pat_…"; npm run dev
+```
+
+### 能做什么
+
+- **过程记录**：左侧列表（按日期倒序，草稿带「草稿」标记）；点开是表单——标题、日期、类型、所属项目、标签、摘要、修订日期、草稿勾选、正文（Markdown）。右上角可切到「源文件」直接改整个 `.md`（含 front matter），再切回表单。
+- **新建记录**：点「＋ 新建记录」填表单保存；文件名自动生成 `日期-拼音 slug.md`（也可手填 slug）。
+- **项目 / 页面**：列出 `content/projects/`、`content/pages/` 的文件，以源文件方式编辑（YAML 头部 + Markdown 正文）；项目页可「＋ 新建项目」（填 slug + 模板）。
+- **删除**：需要确认，提交一次删除；仍可在 GitHub 历史里找回。
+- 未保存就切换 / 关闭页面会提示；保存后提示本次提交的短 sha，约半分钟后刷新可见。
+
+### 安全设计
+
+- 会话：登录成功后下发 `HttpOnly`、`SameSite=Strict`、`Secure`（经 HTTPS 时）的签名 Cookie，有效期 7 天；签名密钥由 `ADMIN_PASSWORD`（+ 可选的 `ADMIN_SESSION_SECRET`）派生，改密码即失效。
+- 登录：固定时间比较密码；同一 IP 连续失败 6 次锁定 10 分钟；错误统一提示「密码不对」。
+- 跨站：写操作校验 `Origin` 与 `Host` 一致，Cookie 为 `SameSite=Strict`，没有 CORS 放行。
+- 文件：只接受 `content/posts|projects|pages/<slug>.md` 形式的路径（`<slug>` 只允许小写字母、数字、连字符），请求体上限 256 KB、正文上限 200 KB。
+- 响应头：沿用全站的 CSP（`script-src 'self'`，无内联脚本）、`nosniff`、`X-Frame-Options: DENY` 等，并给编辑台页面加上 `X-Robots-Tag: noindex`；公开页面与导航里没有指向 `/admin` 的链接。
+- 令牌权限最小化：fine-grained PAT 只给单个仓库的 Contents 读写；怀疑泄露时到 GitHub 撤销并换新即可（Altare 环境变量里同步更新）。
+
+### 已知边界
+
+- 保存后要等一次自动部署（约 20～40 秒）线上才可见；没有实时预览。
+- 项目的 `links` / `artifacts` 在源文件里手动编辑（没有单独的表单控件）。
+- 编辑台依赖 `GITHUB_TOKEN` 的 API 配额（登录后每小时 5000 次，列表一次会读取各文件的 front matter，正常使用绰绰有余）。
+- 生成新记录的 slug 时按需 `import('pinyin-pro')`（约几十毫秒），其余只用 Node 内置模块。
 
 ---
 

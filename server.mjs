@@ -1,11 +1,13 @@
 // 存档点 · 运行时服务器
-// 零依赖，只做一件事：把 dist/ 里已经预渲染、预压缩好的静态文件发出去。
+// 只做两件事：把 dist/ 里已经预渲染、预压缩好的静态文件发出去；
+// 以及在设置了 ADMIN_PASSWORD 时，把 /admin 编辑台的请求交给 admin-server.mjs。
 // 监听 0.0.0.0:$PORT（Altare App Hosting 的要求），提供 /health 供健康检查。
 
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createAdmin } from './admin-server.mjs';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(process.env.DIST_DIR || path.join(ROOT, 'dist'));
@@ -50,6 +52,9 @@ const SECURITY_HEADERS = {
 function mimeOf(file) {
   return MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
 }
+
+// 编辑台：只有设置了 ADMIN_PASSWORD 才会启用 /admin 与 /api/admin/*
+const admin = createAdmin({ env: process.env, securityHeaders: SECURITY_HEADERS });
 
 function cacheControl(urlPath) {
   if (urlPath.startsWith('/assets/')) return 'public, max-age=31536000, immutable';
@@ -162,10 +167,6 @@ function resolvePath(urlPath) {
 }
 
 const server = http.createServer((req, res) => {
-  if (req.method !== 'GET' && req.method !== 'HEAD') {
-    return send(req, res, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' });
-  }
-
   let url;
   try {
     url = new URL(req.url, 'http://localhost');
@@ -173,6 +174,16 @@ const server = http.createServer((req, res) => {
     return send(req, res, 400, 'Bad Request');
   }
   const pathname = url.pathname;
+
+  // 编辑台（/admin、/api/admin/*）：未启用时直接落到下面的静态处理（404）
+  if (admin.matches(pathname)) {
+    admin.handle(req, res, url);
+    return undefined;
+  }
+
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return send(req, res, 405, 'Method Not Allowed', { Allow: 'GET, HEAD' });
+  }
 
   if (pathname === '/health') {
     const body = JSON.stringify({
