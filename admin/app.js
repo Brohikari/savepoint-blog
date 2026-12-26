@@ -202,15 +202,26 @@
   }
 
   function renderLogin() {
+    var oauth = state.me && state.me.oauth;
+    var who = (state.me && state.me.login) || '';
+    var body;
+    if (oauth) {
+      body =
+        '<p class="login-hint">点击下方按钮，用 GitHub 账号' + (who ? '（' + esc(who) + '）' : '') + '授权登录。首次需要点一次 Authorize，授权仅用于读写本仓库内容；登录后即可在浏览器里直接修改文章与项目。</p>' +
+        '<a class="btn btn-primary btn-block" href="/api/admin/oauth/start">使用 GitHub 登录</a>';
+    } else {
+      body =
+        '<p class="login-hint">输入管理密码后，就能在浏览器里直接修改文章与项目。保存即提交到 GitHub，约半分钟后自动上线。</p>' +
+        '<form data-form="login" class="stack" novalidate>' +
+        '<label class="field"><span>管理密码</span><input type="password" name="password" autocomplete="current-password" required></label>' +
+        '<button class="btn btn-primary" type="submit">进入编辑台</button>' +
+        '<p class="form-error" data-error></p>' +
+        '</form>';
+    }
     app.innerHTML =
       '<div class="login-wrap"><div class="login-card">' +
       '<div class="brand"><span class="seal">存</span><span>存档点 · 编辑台</span></div>' +
-      '<p class="login-hint">输入管理密码后，就能在浏览器里直接修改文章与项目。保存即提交到 GitHub，约半分钟后自动上线。</p>' +
-      '<form data-form="login" class="stack" novalidate>' +
-      '<label class="field"><span>管理密码</span><input type="password" name="password" autocomplete="current-password" required></label>' +
-      '<button class="btn btn-primary" type="submit">进入编辑台</button>' +
-      '<p class="form-error" data-error></p>' +
-      '</form>' +
+      body +
       '<a class="muted-link" href="/">← 返回博客</a>' +
       '</div></div>';
     var input = app.querySelector('input[name="password"]');

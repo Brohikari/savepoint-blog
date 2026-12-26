@@ -46,16 +46,23 @@ export function adminConfig(env = process.env) {
     token: env.GITHUB_TOKEN || '',
     repo: env.GITHUB_REPO || 'Brohikari/savepoint-blog',
     branch: env.GITHUB_BRANCH || 'main',
+    // GitHub OAuth App（可选）：配置后登录页变成「使用 GitHub 登录」，登录后用它下发的令牌读写仓库
+    clientId: env.GITHUB_CLIENT_ID || '',
+    clientSecret: env.GITHUB_CLIENT_SECRET || '',
+    allowedLogin: env.GITHUB_LOGIN || 'Brohikari',
   };
 }
 
 const sha256 = (s) => crypto.createHash('sha256').update(s).digest();
 const hmacHex = (key, data) => crypto.createHmac('sha256', key).update(data).digest('hex');
-const sessionKey = (cfg) => sha256(`${cfg.password}|${cfg.secret}|savepoint-admin-v1`);
+const sessionKey = (cfg) => sha256(`${cfg.password}|${cfg.secret}|savepoint-admin-v2`);
 
-function issueSession(cfg) {
+/** 会话 Cookie：`过期时间.base64url(GitHub 令牌或 -).签名`（密码登录不带令牌，用 '-' 占位） */
+function issueSession(cfg, token = '') {
   const exp = Math.floor(Date.now() / 1000) + SESSION_TTL;
-  return `${exp}.${hmacHex(sessionKey(cfg), String(exp))}`;
+  const tb = token ? Buffer.from(token, 'utf8').toString('base64url') : '-';
+  const sig = hmacHex(sessionKey(cfg), `${exp}.${tb}`);
+  return `${exp}.${tb}.${sig}`;
 }
 
 function parseCookies(header) {
@@ -77,15 +84,26 @@ function safeEqual(a, b) {
   return crypto.timingSafeEqual(ab, bb);
 }
 
-function isValidSession(cfg, req) {
-  const token = parseCookies(req.headers.cookie)[COOKIE_NAME];
-  if (!token) return false;
-  const dot = token.indexOf('.');
-  if (dot <= 0) return false;
-  const exp = Number(token.slice(0, dot));
-  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
-  const expected = hmacHex(sessionKey(cfg), String(exp));
-  return safeEqual(token.slice(dot + 1), expected);
+/** 校验会话 Cookie，返回 { exp, token } 或 null */
+function parseSession(cfg, req) {
+  const raw = parseCookies(req.headers.cookie)[COOKIE_NAME];
+  if (!raw) return null;
+  const parts = raw.split('.');
+  if (parts.length !== 3) return null;
+  const [expRaw, tb, sig] = parts;
+  const exp = Number(expRaw);
+  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return null;
+  const expected = hmacHex(sessionKey(cfg), `${expRaw}.${tb}`);
+  if (!safeEqual(sig, expected)) return null;
+  let token = '';
+  if (tb !== '-') {
+    try {
+      token = Buffer.from(tb, 'base64url').toString('utf8');
+    } catch {
+      token = '';
+    }
+  }
+  return { exp, token };
 }
 
 /* ------------------------------------------------------------------ */
@@ -249,7 +267,7 @@ async function gh(cfg, apiPath, { method = 'GET', body, raw = false } = {}) {
   } catch (err) {
     throw new AdminError(502, `连不上 GitHub：${err.message}`);
   }
-  if (res.status === 401) throw new AdminError(502, 'GitHub 令牌无效或已过期（检查 GITHUB_TOKEN）');
+  if (res.status === 401) throw new AdminError(401, 'GitHub 授权已失效，请退出后重新登录');
   if (res.status === 403) throw new AdminError(502, 'GitHub 拒绝了请求：令牌权限不足或触发了速率限制');
   return res;
 }
@@ -387,6 +405,7 @@ async function deleteFile(cfg, { path: filePath, sha }) {
 export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
   const cfg = adminConfig(env);
   const enabled = Boolean(cfg.password);
+  const oauthEnabled = Boolean(cfg.clientId && cfg.clientSecret);
   /** ip -> { count, resetAt } 登录失败计数 */
   const attempts = new Map();
 
@@ -413,9 +432,25 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
     return fwd || req.socket.remoteAddress || 'unknown';
   }
 
-  function cookieHeader(req, value, maxAge) {
+  function cookieHeader(req, value, maxAge, opts = {}) {
     const secure = String(req.headers['x-forwarded-proto'] || '').includes('https') || Boolean(req.socket.encrypted);
-    return `${COOKIE_NAME}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
+    const name = opts.name || COOKIE_NAME;
+    const cookiePath = opts.path || '/';
+    const sameSite = opts.sameSite || 'Strict';
+    return `${name}=${encodeURIComponent(value)}; Path=${cookiePath}; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secure ? '; Secure' : ''}`;
+  }
+
+  /** 当前请求对外的站点地址（用于 OAuth 回调地址） */
+  function baseUrl(req) {
+    const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim() || (req.socket.encrypted ? 'https' : 'http');
+    const host = String(req.headers['x-forwarded-host'] || req.headers.host || 'localhost').split(',')[0].trim();
+    return `${proto}://${host}`;
+  }
+
+  function htmlMessage(res, status, title, detail) {
+    const body = `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>${title} · 存档点编辑台</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:-apple-system,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;background:#e7ece6;color:#15201c}main{max-width:26rem;padding:1.8rem;background:#f8faf6;border:1px solid #c6d0c7;border-radius:14px}h1{margin:0 0 .6rem;font-size:1.25rem}p{margin:0 0 1rem;line-height:1.7;color:#3b4b44}a{color:#9e2f17;font-weight:600}</style></head><body><main><h1>${title}</h1><p>${detail}</p><p><a href="/admin">← 返回编辑台</a></p></main></body></html>`;
+    res.writeHead(status, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex, nofollow', 'Content-Length': String(Buffer.byteLength(body)), ...securityHeaders });
+    res.end(body);
   }
 
   function sameOrigin(req) {
@@ -478,6 +513,80 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
     }
 
     try {
+      /* ---- GitHub OAuth 登录：跳转 → 回调 ---- */
+      if (pathname === '/api/admin/oauth/start' && (req.method === 'GET' || req.method === 'HEAD')) {
+        if (!oauthEnabled) return json(res, 404, { error: '没有配置 GitHub OAuth（GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET）' });
+        const state = crypto.randomBytes(16).toString('hex');
+        const redirectUri = `${baseUrl(req)}/api/admin/oauth/callback`;
+        res.setHeader('Set-Cookie', cookieHeader(req, state, 600, { name: 'sp_oauth_state', path: '/api/admin', sameSite: 'Lax' }));
+        const authUrl = new URL('https://github.com/login/oauth/authorize');
+        authUrl.searchParams.set('client_id', cfg.clientId);
+        authUrl.searchParams.set('redirect_uri', redirectUri);
+        authUrl.searchParams.set('scope', 'public_repo');
+        authUrl.searchParams.set('state', state);
+        res.writeHead(302, { Location: authUrl.toString(), 'Cache-Control': 'no-store', ...securityHeaders });
+        return res.end();
+      }
+
+      if (pathname === '/api/admin/oauth/callback' && req.method === 'GET') {
+        const cookies = parseCookies(req.headers.cookie);
+        const stateCookie = cookies['sp_oauth_state'] || '';
+        const state = url.searchParams.get('state') || '';
+        const code = url.searchParams.get('code') || '';
+        const ghErr = url.searchParams.get('error');
+        const clearState = cookieHeader(req, '', 0, { name: 'sp_oauth_state', path: '/api/admin', sameSite: 'Lax' });
+        if (ghErr) {
+          res.setHeader('Set-Cookie', clearState);
+          return htmlMessage(res, 400, 'GitHub 授权被取消', '你取消了授权，或 GitHub 拒绝了请求。回到编辑台再试一次即可。');
+        }
+        if (!oauthEnabled) return htmlMessage(res, 404, '未配置 GitHub 登录', '服务端没有设置 GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET。');
+        if (!stateCookie || !state || !safeEqual(state, stateCookie)) {
+          res.setHeader('Set-Cookie', clearState);
+          return htmlMessage(res, 400, '授权校验失败', '登录状态已过期或不是从本站发起的授权，请回到编辑台重新点「使用 GitHub 登录」。');
+        }
+        res.setHeader('Set-Cookie', clearState);
+        if (!code) return htmlMessage(res, 400, 'GitHub 没有返回授权码', '请回到编辑台重试。');
+
+        const redirectUri = `${baseUrl(req)}/api/admin/oauth/callback`;
+        let tokJson = {};
+        try {
+          const tokRes = await fetch('https://github.com/login/oauth/access_token', {
+            method: 'POST',
+            headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'User-Agent': 'savepoint-admin' },
+            body: JSON.stringify({ client_id: cfg.clientId, client_secret: cfg.clientSecret, code, redirect_uri: redirectUri }),
+            signal: AbortSignal.timeout(20000),
+          });
+          tokJson = await tokRes.json().catch(() => ({}));
+        } catch {
+          return htmlMessage(res, 502, '连接 GitHub 失败', '换取访问令牌时出错，请稍后再试。');
+        }
+        const accessToken = typeof tokJson.access_token === 'string' ? tokJson.access_token : '';
+        if (!accessToken) {
+          const why = String(tokJson.error_description || tokJson.error || '未知错误').replace(/[<>&]/g, '');
+          return htmlMessage(res, 400, 'GitHub 没有返回访问令牌', `原因：${why}。请回到编辑台重新登录。`);
+        }
+
+        // 只允许站点主人的 GitHub 账号登录
+        let login = '';
+        try {
+          const u = await fetch('https://api.github.com/user', {
+            headers: { Authorization: `Bearer ${accessToken}`, Accept: 'application/vnd.github+json', 'User-Agent': 'savepoint-admin' },
+            signal: AbortSignal.timeout(15000),
+          });
+          if (u.ok) login = String((await u.json()).login || '');
+        } catch {
+          /* 下面统一按无权限处理 */
+        }
+        if (cfg.allowedLogin && login.toLowerCase() !== cfg.allowedLogin.toLowerCase()) {
+          return htmlMessage(res, 403, '这个 GitHub 账号没有编辑权限', `当前授权的是「${login || '未知'}」，只允许「${cfg.allowedLogin}」登录编辑台。`);
+        }
+
+        const sessionCookie = cookieHeader(req, issueSession(cfg, accessToken), SESSION_TTL);
+        res.setHeader('Set-Cookie', [clearState, sessionCookie]);
+        res.writeHead(302, { Location: '/admin', 'Cache-Control': 'no-store', ...securityHeaders });
+        return res.end();
+      }
+
       /* ---- 登录 / 退出 / 会话 ---- */
       if (pathname === '/api/admin/login' && req.method === 'POST') {
         const ip = clientIp(req);
@@ -506,17 +615,24 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
       }
 
       if (pathname === '/api/admin/me' && (req.method === 'GET' || req.method === 'HEAD')) {
+        const session = parseSession(cfg, req);
         return json(res, 200, {
           enabled: true,
-          authed: isValidSession(cfg, req),
-          hasToken: Boolean(cfg.token),
+          authed: Boolean(session),
+          oauth: oauthEnabled,
+          login: cfg.allowedLogin,
+          hasToken: Boolean(cfg.token) || oauthEnabled || Boolean(session && session.token),
           repo: cfg.repo,
           branch: cfg.branch,
         });
       }
 
       /* ---- 之后都需要登录 ---- */
-      if (!isValidSession(cfg, req)) return json(res, 401, { error: '请先登录' });
+      const session = parseSession(cfg, req);
+      if (!session) return json(res, 401, { error: '请先登录' });
+
+      // 优先用登录时拿到的 GitHub 令牌；没有（或用的是密码登录）时退回环境变量 GITHUB_TOKEN
+      const acfg = { ...cfg, token: session.token || cfg.token };
 
       /* ---- 生成 slug ---- */
       if (pathname === '/api/admin/slug' && req.method === 'GET') {
@@ -530,7 +646,7 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
       /* ---- 列表 ---- */
       if (pathname === '/api/admin/list' && req.method === 'GET') {
         const type = url.searchParams.get('type') || 'posts';
-        const items = await listFiles(cfg, type);
+        const items = await listFiles(acfg, type);
         return json(res, 200, { items });
       }
 
@@ -538,7 +654,7 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
       if (pathname === '/api/admin/file' && req.method === 'GET') {
         const filePath = url.searchParams.get('path') || '';
         if (!FILE_RE.test(filePath)) return json(res, 400, { error: '路径不合法' });
-        return json(res, 200, await readFile(cfg, filePath));
+        return json(res, 200, await readFile(acfg, filePath));
       }
 
       /* ---- 保存（新建或更新） ---- */
@@ -548,7 +664,7 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
         if (!FILE_RE.test(filePath)) return json(res, 400, { error: '路径不合法（需要 content/posts|projects|pages/<slug>.md）' });
         if (typeof body.text !== 'string') return json(res, 400, { error: '缺少内容' });
         if (body.sha != null && !/^[0-9a-f]{40}$/.test(String(body.sha))) return json(res, 400, { error: 'sha 格式不对' });
-        const result = await saveFile(cfg, {
+        const result = await saveFile(acfg, {
           path: filePath,
           text: body.text,
           sha: body.sha ? String(body.sha) : undefined,
@@ -562,7 +678,7 @@ export function createAdmin({ env = process.env, securityHeaders = {} } = {}) {
         const body = await readJson(req);
         const filePath = typeof body.path === 'string' ? body.path.trim() : '';
         if (!FILE_RE.test(filePath)) return json(res, 400, { error: '路径不合法' });
-        return json(res, 200, await deleteFile(cfg, { path: filePath, sha: typeof body.sha === 'string' ? body.sha : '' }));
+        return json(res, 200, await deleteFile(acfg, { path: filePath, sha: typeof body.sha === 'string' ? body.sha : '' }));
       }
 
       return json(res, 404, { error: '接口不存在' });
